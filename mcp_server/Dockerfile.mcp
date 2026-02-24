@@ -1,0 +1,36 @@
+# Use the official Python slim image as builder
+FROM python:3.11-slim-bookworm AS builder
+
+# Install uv for rapid dependency resolution
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+# Force stdout logging
+ENV PYTHONUNBUFFERED=1
+
+# Install the Workspace MCP server from PyPI via uv
+# This ensures we get the latest stable version 2.0.1
+RUN uv pip install --system google-workspace-mcp==2.0.1 uvicorn==0.34.0
+
+# ---------------------------------------------------------------------
+# Run phase
+# ---------------------------------------------------------------------
+FROM python:3.11-slim-bookworm
+
+# Add app user back into final slim image
+RUN useradd -ms /bin/bash appuser
+USER appuser
+ENV PATH="/home/appuser/.local/bin:${PATH}"
+WORKDIR /home/appuser/app
+
+# Copy site-packages from builder to runner
+COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=builder /usr/local/bin/uvicorn /usr/local/bin/uvicorn
+
+# Copy our custom ASGI server
+COPY mcp_server.py .
+
+# Expose standard port for Cloud Run
+EXPOSE 8000
+
+# Start Workspace MCP natively via Uvicorn explicitly on IP 0.0.0.0
+CMD ["python", "mcp_server.py"]

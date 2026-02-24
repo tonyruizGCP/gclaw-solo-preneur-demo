@@ -1,0 +1,5 @@
+steps:
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['build', '-t', 'gcr.io/truiz-agent-builder/workspace-mcp-stateless', '.']
+  dir: 'mcp_server'
+images: ['gcr.io/truiz-agent-builder/workspace-mcp-stateless']

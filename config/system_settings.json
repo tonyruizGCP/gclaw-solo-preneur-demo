@@ -1,0 +1,28 @@
+{
+  "governance": {
+    "sandboxMode": true,
+    "allowedTools": [
+      "google_workspace.list_emails",
+      "google_workspace.create_thread",
+      "google_workspace.reply_to_thread",
+      "google_workspace.create_draft",
+      "google_workspace.upload_file",
+      "google_workspace.list_calendar_events",
+      "google_workspace.create_calendar_event"
+    ],
+    "telemetry": {
+      "target": "google_cloud_logging",
+      "logLevel": "INFO",
+      "piiRedaction": true
+    }
+  },
+  "security": {
+    "modelArmor": {
+      "blockMaliciousUrls": true,
+      "blockPromptInjection": true,
+      "piiRedactionTemplates": [
+        "projects/your-project-id/locations/global/deidentifyTemplates/redact-sensitive-info"
+      ]
+    }
+  }
+}
